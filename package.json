@@ -23,7 +23,6 @@
     "CMakeLists.txt",
     "vcpkg.json",
     "analyzers/",
-    "data/",
     "nlp-engine/",
     "prebuilds/"
   ],

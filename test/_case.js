@@ -51,10 +51,30 @@ switch (which) {
       break;
     }
     assert.ok(
-      r.output && Array.isArray(r.output.email_address),
-      'expected output.email_address to be an array',
+      r.output && r.output.Emailaddrs && Array.isArray(r.output.Emailaddrs.email),
+      'expected output.Emailaddrs.email to be an array',
     );
-    assert.strictEqual(r.output.email_address[0].domainname, 'example');
+    assert.strictEqual(r.output.Emailaddrs.email[0].domainname, 'example');
+    break;
+  }
+  case 'grammar': {
+    // NLP++ is parsed by the grammar in the working folder's data/. An old one
+    // makes newer syntax a syntax error, however new the engine is: here for
+    // loops (5.1.7) and dot notation for variables (5.2.0).
+    const engine = new nlpplus.Engine();
+    const spec = nodePath.join(engine.workingFolder, 'analyzers', 'grammar', 'spec');
+    fs.mkdirSync(spec, { recursive: true });
+    fs.mkdirSync(nodePath.join(spec, '..', 'input'));
+    fs.writeFileSync(nodePath.join(spec, 'analyzer.seq'), 'tokenize\tnil\t#\nnlp\tcount\t#\n');
+    fs.writeFileSync(nodePath.join(spec, 'count.nlp'), [
+      '@CODE',
+      'L.sum = 0;',
+      'for (L.n = 1; L.n <= 4; L.n++) L.sum = L("sum") + L.n;',
+      '"output.json" << "{\\"sum\\": " << L.sum << "}";',
+      '@@CODE',
+      '',
+    ].join('\n'));
+    assert.deepStrictEqual(engine.analyze('hello', 'grammar').output, { sum: 10 });
     break;
   }
   case 'put-json': {
